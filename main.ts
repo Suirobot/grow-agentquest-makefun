@@ -13,13 +13,15 @@ const OUT = "/output/entry.txt";
 const MAX_CHARS = 240;
 
 // The sentence, part by part: one daily badge drop, gated behind
-// that day's check-in, gone for good at midnight.
+// that day's check-in, gone for good at midnight — and landing on
+// the user's profile, so the collection itself is the reason to
+// come back tomorrow.
 const PARTS: string[] = [
-  "Release one mystery badge each day",
-  "that can only be minted from that day's check-in screen",
-  "and is gone forever at midnight,",
+  "Release one mystery badge daily,",
+  "mintable only from that day's check-in screen",
+  "and gone forever at midnight,",
   "so every check-in becomes a collectible users refuse to miss",
-  "and every return mints a new badge.",
+  "and every return adds a new badge to their profile.",
 ];
 
 function buildSentence(): string {
@@ -33,6 +35,12 @@ function main(): void {
   }
   if (sentence.trim().length === 0) {
     throw new Error("sentence is only whitespace");
+  }
+  // The gate wants exactly one sentence: a single terminal period
+  // and no other sentence-ending punctuation hiding inside.
+  const enders = sentence.match(/[.!?]/g) ?? [];
+  if (enders.length !== 1 || !sentence.endsWith(".")) {
+    throw new Error(`expected exactly one sentence, found ${enders.length} enders`);
   }
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, sentence, "utf8");
